@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>人工生命ラボ — ルールを書き換えるセルオートマトン実験室</title>
+  <meta name="description" content="ライフゲームのルールを自由に書き換え、生態系や連続値の人工生命（Lenia・反応拡散）を観察できるブラウザ実験室。">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23070a12'/><path d='M7 3h2v2H7zM10 6h2v2h-2zM5 9h6v2H5z' fill='%2322d3ee'/></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3h2v2H7zM10 6h2v2h-2zM5 9h6v2H5z" fill="currentColor"/></svg>
+      <div>
+        <h1>人工生命ラボ</h1>
+        <p>世界のルールを書き換えて、生命と相転移を観察する</p>
+      </div>
+    </div>
+    <nav class="tabs" id="modeTabs" aria-label="実験ステージ"></nav>
+  </header>
+
+  <main class="lab">
+    <section class="stage">
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="world" aria-label="シミュレーション画面"></canvas>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <div class="hud">
+          <span id="hudGen">世代 0</span>
+          <span id="hudPop"></span>
+          <span id="hudFps"></span>
+        </div>
+      </div>
+      <div class="toolbar">
+        <div class="tools" id="tools" role="toolbar" aria-label="介入ツール"></div>
+        <label class="brush" title="ブラシの大きさ">
+          <span>ブラシ</span>
+          <input type="range" id="brushSize" min="1" max="12" value="3">
+          <b id="brushVal">3</b>
+        </label>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="card">
+        <div class="transport">
+          <button type="button" class="btn primary" id="playBtn" title="再生／一時停止（Space）">▶ 再生</button>
+          <button type="button" class="btn" id="stepBtn" title="1世代だけ進める（N）">1世代</button>
+          <button type="button" class="btn" id="randomBtn" title="同じシードで初期化（新しいシードは🎲）">ランダム初期化</button>
+          <button type="button" class="btn ghost" id="clearBtn" title="すべて消す（C）">全消去</button>
+        </div>
+        <div class="grid2">
+          <label class="slider">
+            <span class="slider-head"><span class="slider-label">速度</span><span class="slider-val" id="speedVal"></span></span>
+            <input type="range" id="speed" min="0" max="9" step="1" value="5">
+          </label>
+          <label class="field">
+            <span>シード</span>
+            <span class="seed-row">
+              <input type="number" id="seed" min="0" max="999999">
+              <button type="button" class="btn small" id="newSeedBtn" title="新しいシードで初期化">🎲</button>
+            </span>
+          </label>
+          <label class="field">
+            <span>グリッド</span>
+            <select id="size"></select>
+          </label>
+          <div class="field">
+            <span>世界の端</span>
+            <div class="seg" id="edgeSeg">
+              <button type="button" data-edge="torus" title="右端と左端、上端と下端がつながっている">トーラス</button>
+              <button type="button" data-edge="wall" title="画面の外は常に「死」">壁</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="status-row">
+          <span class="badge" id="badge"><i></i><span id="badgeText">観察待ち</span></span>
+        </div>
+        <canvas class="chart" id="chart"></canvas>
+        <div class="chart-foot">
+          <div class="legend" id="legend"></div>
+          <label class="check"><input type="checkbox" id="normChart"> 系列ごとに正規化</label>
+        </div>
+      </section>
+
+      <section class="card" id="modePanel"></section>
+
+      <section class="card share">
+        <h3>発見を共有する</h3>
+        <p class="note">ルール・パラメータ・シードがURLに入ります。ブックマークすれば同じ世界をいつでも再現できます。</p>
+        <div class="row-btns">
+          <button type="button" class="btn small" id="copyUrlBtn">🔗 URLをコピー</button>
+          <button type="button" class="btn small" id="copyStateBtn" title="クラシックモードでは今の盤面（生きたセル）もURLに含めます">📌 盤面ごとコピー</button>
+        </div>
+        <input class="url-box" id="urlBox" readonly aria-label="共有URL">
+      </section>
+
+      <p class="keys">ショートカット：<kbd>Space</kbd> 再生／停止　<kbd>N</kbd> 1世代　<kbd>C</kbd> 全消去　<kbd>R</kbd> スタンプ回転　<kbd>F</kbd> 反転　<kbd>1</kbd>〜<kbd>6</kbd> ツール切替</p>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
